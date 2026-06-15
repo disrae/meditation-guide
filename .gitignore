@@ -31,7 +31,11 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
+worker/.dev.vars
+worker/worker-configuration.d.ts
+.wrangler/
 
 # typescript
 *.tsbuildinfo

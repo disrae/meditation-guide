@@ -45,6 +45,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
+    "build:web": "expo export -p web",
     "lint": "expo lint",
     "worker:dev": "wrangler dev --config worker/wrangler.jsonc --ip 0.0.0.0",
     "worker:deploy": "wrangler deploy --config worker/wrangler.jsonc"

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Look Inside",
+    "name": "Inward",
     "slug": "meditation-guide",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,16 +8,15 @@
     "scheme": "meditationguide",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.meditationguide.app"
     },
     "android": {
       "package": "com.meditationguide.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#0a0b0f",
+        "foregroundImage": "./assets/images/icon.png",
+        "monochromeImage": "./assets/images/icon.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -32,10 +31,14 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "android": {
+          "backgroundColor": "#0a0b0f",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#0a0b0f",
             "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
+            "resizeMode": "contain"
           }
         }
       ]

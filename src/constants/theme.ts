@@ -5,20 +5,29 @@
 
 import { Platform } from 'react-native';
 
+export const Palette = {
+  ink: '#0a0b0f',
+  inkElevated: '#14161c',
+  stone: '#c4b5a0',
+  stoneMuted: '#8a7f72',
+  accent: '#b8956b',
+  accentMuted: '#9a7d5c',
+} as const;
+
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: Palette.stone,
+    background: Palette.ink,
+    backgroundElement: Palette.inkElevated,
+    backgroundSelected: Palette.accentMuted,
+    textSecondary: Palette.stoneMuted,
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: Palette.stone,
+    background: Palette.ink,
+    backgroundElement: Palette.inkElevated,
+    backgroundSelected: Palette.accentMuted,
+    textSecondary: Palette.stoneMuted,
   },
 } as const;
 

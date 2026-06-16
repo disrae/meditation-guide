@@ -184,7 +184,7 @@ Add Convex later only if you want cross-device sync without building it yourself
 
 ```
 ┌─────────────────┐         ┌──────────────────────────┐         ┌─────────────┐
-│  Look Inside    │  HTTPS  │  Cloudflare Worker       │  HTTPS  │  Anthropic  │
+│  Inward         │  HTTPS  │  Cloudflare Worker       │  HTTPS  │  Anthropic  │
 │  (Expo client)  │ ──────► │  ANTHROPIC_API_KEY here  │ ──────► │  Sonnet     │
 │                 │         │  (Wrangler secret)       │         │  Haiku      │
 └─────────────────┘         └──────────────────────────┘         └─────────────┘
@@ -207,7 +207,11 @@ Add Convex later only if you want cross-device sync without building it yourself
 2. `EXPO_PUBLIC_API_URL=http://localhost:8787` in `.env.local` (Expo only)
 3. App talks to local Worker → Worker talks to Anthropic
 
-**Production:** Worker deployed to `api.meditationsguide.com` (or `meditationsguide.com/api/*`); secret set in Cloudflare dashboard or via Wrangler.
+**Production:** Worker at `https://api.meditationsguide.com` — `/health`, `POST /chat`.
+
+**Expo env:**
+- Dev: `EXPO_PUBLIC_API_URL=http://localhost:8787` (`.env.local`)
+- Prod builds: `EXPO_PUBLIC_API_URL=https://api.meditationsguide.com` (EAS env or `.env.production`)
 
 ---
 
@@ -686,8 +690,7 @@ Escape is essential — meditation isn't imprisonment. Keep the control small an
 ### Phase 0 — Foundation (current)
 - [x] Expo 56 + NativeWind scaffold
 - [x] Domain on Cloudflare
-- [ ] This planning doc agreed
-- [ ] Pick backend (Workers vs Convex) → **Workers** ✅
+- [x] **Cloudflare Worker** deployed → `api.meditationsguide.com` (`/health`, `/chat`, Sonnet streaming)
 - [ ] R2 bucket + CDN subdomain
 - [ ] **Visual mood board** — generate 10 test images with style bible, pick direction
 - [ ] Lock palette + typography in `theme.ts`
@@ -695,17 +698,16 @@ Escape is essential — meditation isn't imprisonment. Keep the control small an
 
 ### Phase 1 — Vertical slice
 - [ ] `loadProfile()` / `saveProfile()` + `schemaVersion: 1` + migration scaffold
-- [ ] **Cloudflare Worker** — chat proxy; `ANTHROPIC_API_KEY` as Wrangler secret
+- [x] **Cloudflare Worker** — chat proxy at `api.meditationsguide.com`
+- [ ] Worker: tool definitions + rate limits (`deviceId` + IP)
+- [ ] Expo client: `EXPO_PUBLIC_API_URL` → call `/chat` (`session_open` + streaming)
 - [ ] Single chat screen (no tabs)
-- [ ] Sonnet `session_open` + chat + tool loop from day 1
-- [ ] `show_timer` → practice mode + escape
+- [ ] Client tool executor + `show_timer` → practice mode + escape
 - [ ] Web + iOS smoke test
 
-### Phase 2 — Real guide
-- [ ] Worker: provider-agnostic chat proxy + streaming + tool schemas
-- [ ] Pick + integrate premium guide model
-- [ ] Client tool executor + result loop
+### Phase 2 — Guide depth
 - [ ] Session compress + `end_session` flow
+- [ ] `show_chips`, `update_profile`, `show_image` tools
 - [ ] Path milestones 1–4
 
 ### Phase 3 — Images & aesthetic
@@ -743,7 +745,7 @@ Escape is essential — meditation isn't imprisonment. Keep the control small an
 | **Guide LLM** | Claude Sonnet (tools) | ✅ Decided |
 | **Summarization** | Claude Haiku | ✅ Decided |
 | Images | Pre-built R2; Grok Imagine at build time only | 🔲 |
-| Hosting | Cloudflare Workers (proxy) + R2 + domain | 🔲 Partial |
+| Hosting | Cloudflare Workers (`api.meditationsguide.com`) + R2 + domain | ✅ Worker live |
 | Auth | None (v1) | ✅ By design |
 
 ---
@@ -772,12 +774,14 @@ Escape is essential — meditation isn't imprisonment. Keep the control small an
 | 2026-06-15 | Rate limits = deviceId + IP | Worker caps; deviceId generated at first launch |
 | 2026-06-15 | Experiment + publish | Ship to stores; free v1; icon/splash before submit |
 | 2026-06-15 | App name → **Look Inside** ✅ | Store subtitle for discoverability; domain meditationsguide.com |
+| 2026-06-15 | App name → **Inward** | Simpler, direct name (previous "Look Inside" rejected by user) |
 | 2026-06-15 | Web = PWA | Expo web export on meditationsguide.com; add to home screen |
 | 2026-06-15 | Quick-reply chips via `show_chips` | Optional; guide-driven; free text always |
 | 2026-06-15 | Practice mode auto + escape | Fullscreen on timer; end early returns to chat, no guilt |
 | 2026-06-15 | Audio: bookends v1, voice guidance later | User toggles via chat → `profile.json` |
 | 2026-06-15 | Profile schema migrations | `schemaVersion` + sequential migrations on every load; never crash on old JSON |
 | 2026-06-15 | Sonnet from day 1 | Worker holds `ANTHROPIC_API_KEY`; client uses `EXPO_PUBLIC_API_URL` only |
+| 2026-06-15 | Worker deployed | `api.meditationsguide.com` — `/health`, `/chat` streaming |
 
 ---
 
@@ -787,7 +791,7 @@ Escape is essential — meditation isn't imprisonment. Keep the control small an
 |------|---------------|
 | 2026-06-15 | Project planning doc created. Fresh Expo template. |
 | 2026-06-15 | Visual direction: Contemplative Epic + Grok Imagine pipeline |
-| 2026-06-15 | Pre-built R2-only imagery decided | Grill-me session started |
+| 2026-06-15 | Worker deployed to api.meditationsguide.com | `/health` + `/chat` Sonnet streaming live |
 | 2026-06-15 | Dynamic session open (revised #9/#10) | No scripted greetings; Sonnet every cold start |
 
 ---
@@ -812,8 +816,8 @@ Escape is essential — meditation isn't imprisonment. Keep the control small an
 | 12 | Offline behavior? | **Hard block** — no-network overlay; internet required for v1 | 2026-06-15 |
 | 13 | API abuse protection? | **Device ID + IP rate limits** on Worker; `deviceId` in `profile.json` | 2026-06-15 |
 | 14 | Experiment vs publish? | **Both** — experiment mindset, but ship to stores + web; icon/splash required | 2026-06-15 |
-| 15 | App name? | **Look Inside** — store subtitle: *"A meditation guide"* | 2026-06-15 |
-| 16 | Lock name? | **A — Look Inside** ✅ | 2026-06-15 |
+| 15 | App name? | **Inward** | 2026-06-15 |
+| 16 | Lock name? | **A — Inward** ✅ (previous "Look Inside" rejected) | 2026-06-15 |
 | 17 | Web strategy? | **PWA** — same app at meditationsguide.com, installable | 2026-06-15 |
 | 18 | Quick-reply chips? | **B — `show_chips` tool** when guide offers choices; text always available | 2026-06-15 |
 | 19 | Timer UX? | **B — auto practice mode** on `show_timer`/`show_breath`; **escape always available** | 2026-06-15 |
@@ -835,16 +839,16 @@ Escape is essential — meditation isn't imprisonment. Keep the control small an
 
 ## Brand assets (icon & splash)
 
-> **App name:** *Look Inside* · subtitle: *A meditation guide* · Domain: meditationsguide.com
+> **App name:** *Inward* · Domain: meditationsguide.com
 
 | Asset | Direction |
 |-------|-----------|
 | **Icon** | Minimal, dark ink (`#0a0b0f`); symbolic — eye as horizon, doorway of light, or inward circle; not literal clipart |
 | **Splash** | Ink background, subtle mark; fast fade to hero scene |
-| **Store subtitle** | e.g. *"A meditation guide"* — helps search since "Look Inside" is abstract |
+| **Store subtitle** | e.g. *"A meditation guide"* — (optional) |
 | **iOS / Android / Web** | Replace Expo template assets in `app.json` before store submit |
 
-**Name notes:** "Look Inside" evokes introspection without saying meditation. Bundle ID stays `com.meditationguide.app`.
+**Name notes:** "Inward" — simple, direct. Bundle ID stays `com.meditationguide.app`. Technical identifiers (slug, package) kept as meditation-guide for now.
 
 ---
 

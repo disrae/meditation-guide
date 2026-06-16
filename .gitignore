@@ -45,3 +45,6 @@ example
 # generated native folders
 /ios
 /android
+
+# generated images (review locally before R2 / committing to assets/)
+generated-images/

@@ -1,17 +1,37 @@
 import '@/global.css';
 
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { OfflineOverlay } from '@/components/offline-overlay';
+import { Palette } from '@/constants/theme';
+import { useNetwork } from '@/hooks/useNetwork';
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+const AppTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: Palette.ink,
+    card: Palette.ink,
+    text: Palette.stone,
+    border: Palette.inkElevated,
+    primary: Palette.accent,
+  },
+};
+
+export default function RootLayout() {
+  const { isOffline } = useNetwork();
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider value={AppTheme}>
+      <View style={{ flex: 1, backgroundColor: Palette.ink }}>
+        <StatusBar style="light" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+        </Stack>
+        <OfflineOverlay visible={isOffline} />
+      </View>
     </ThemeProvider>
   );
 }
